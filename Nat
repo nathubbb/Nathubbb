@@ -1,0 +1,41 @@
+local Players = game:Service("Players")
+local RunService = game:Service("RunService")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+local Flying = true
+local Speed = 150 -- Istalgancha o'zgartirishingiz mumkin
+
+local Connection
+Connection = RunService.Heartbeat:Connect(function(deltaTime)
+    if not Flying then 
+        if Connection then Connection:Disconnect() end
+        return 
+    end
+    
+    local Character = LocalPlayer.Character
+    local HumanoidRootPart = Character and Character:FindFirstChild("HumanoidRootPart")
+    local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+    
+    if HumanoidRootPart and Humanoid then
+        -- Yuqori tezlikda anticheat tutilmasligi uchun barcha fizika tezliklarini nolga tenglashtiramiz
+        HumanoidRootPart.Velocity = Vector3.new(0, 0, 0)
+        HumanoidRootPart.RotVelocity = Vector3.new(0, 0, 0)
+        
+        local MoveDirection = Humanoid.MoveDirection
+        local CurrentPosition = HumanoidRootPart.Position
+        local NewPosition = CurrentPosition
+        
+        if MoveDirection.Magnitude > 0 then
+            -- Kamera yo'nalishiga qarab 150 tezlikda harakatlanish
+            local CameraDirection = Camera.CFrame.LookVector
+            NewPosition = CurrentPosition + (CameraDirection * Speed * deltaTime)
+        else
+            -- Havoda qotib turish va pastga tushib ketmaslik
+            NewPosition = CurrentPosition + Vector3.new(0, 0.05, 0)
+        end
+        
+        -- Pozitsiyani yangilash va kameraga qaratish
+        HumanoidRootPart.CFrame = CFrame.new(NewPosition, NewPosition + Camera.CFrame.LookVector)
+    end
+end)
